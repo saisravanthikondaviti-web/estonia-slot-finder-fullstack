@@ -1,0 +1,30 @@
+version: '3.9'
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: estonia_slot_finder
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: change_me_in_production
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      PORT: 4000
+      NODE_ENV: production
+      DATABASE_URL: postgresql://postgres:change_me_in_production@db:5432/estonia_slot_finder
+      FRONTEND_ORIGIN: http://localhost:5173
+    ports:
+      - '4000:4000'
+
+volumes:
+  pgdata:
